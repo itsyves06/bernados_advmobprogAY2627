@@ -12,7 +12,7 @@ import 'package:bernados_advmobprog/main.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const BernadosAdvMobProg());
 
     expect(find.text('0'), findsOneWidget);
     expect(find.text('1'), findsNothing);
@@ -25,7 +25,7 @@ void main() {
   });
 
   testWidgets('Settings screen shows the theme toggle', (WidgetTester tester) async {
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const BernadosAdvMobProg());
 
     await tester.tap(find.byIcon(Icons.settings));
     await tester.pumpAndSettle();
