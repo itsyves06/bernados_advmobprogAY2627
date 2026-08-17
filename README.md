@@ -13,3 +13,7 @@ A Flutter Project that focuses on Advance topics. Covering the web to mobile tra
 
 - I used a model to store the product data, a service to fetch it from the API, and screens to show it on the app so they work together, and this activity also showed a cleaner design pattern by separating data, logic, and UI into distinct files for easier maintenance. 
 
+## Laboratory 3  (Discuss how the cart model, services and screen interact with each other to render the API endpoint going to the same detail_screen.dart. Discuss the updated design pattern in this activity. Also discuss how to use getbyId at Cart endpoint.)
+
+- It is divided into three parts which are the Cart model  that reads the data, and the Cart service fetch it from dummyjson, and the Cart screen shows it on the phone and lets you tap items to open the shared detail screen. This setup keeps the internet code separate from our screen design, which makes everything cleaner and lets us reuse the same detail page. The dummyjson gives us just one cart instead of a whole list and the service reads that single cart and prepares it so the screen can display it easily.
+

@@ -10,11 +10,11 @@ class ProductDetailScreen extends StatelessWidget { // This screen displays the 
   const ProductDetailScreen({super.key, required this.product}); 
 
   @override
-  Widget build(BuildContext context) { // This builds the UI for the product detail screen.
+  Widget build(BuildContext context) { 
     return Scaffold(
-      appBar: AppBar( // This is the app bar that shows the product title.
-        title: CustomText( // This is a custom text widget that displays the product title in the app bar.
-          text: product.title, // This displays the product title in the app bar.
+      appBar: AppBar( 
+        title: CustomText( 
+          text: product.title, 
           fontSize: 18.sp,
           fontWeight: FontWeight.w600,
           maxLines: 1,
@@ -30,7 +30,7 @@ class ProductDetailScreen extends StatelessWidget { // This screen displays the 
               child: ClipRRect( // This clips the product image to have rounded corners.
                 borderRadius: BorderRadius.circular(12.r),
                 child: Image.network(
-                  product.thumbnail, // This displays the product image from the network.
+                  product.thumbnail, 
                   height: 250.h,
                   width: double.infinity,
                   fit: BoxFit.cover,
@@ -62,7 +62,7 @@ class ProductDetailScreen extends StatelessWidget { // This screen displays the 
             ),
             SizedBox(height: 8.h),
             CustomText(
-              text: product.description, // This displays the product description text.
+              text: product.description, 
               fontSize: 14.sp,
             ),
           ],

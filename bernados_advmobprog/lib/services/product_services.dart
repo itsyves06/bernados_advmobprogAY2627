@@ -5,7 +5,7 @@ import '../models/product.dart';
 
 class ProductService {
   Future<List<Product>> getAllProducts() async {
-    final response = await http.get(Uri.parse('$host/products'));
+    final response = await http.get(Uri.parse(productsUrl));
     if (response.statusCode == 200) {
       final Map<String, dynamic> data = jsonDecode(response.body);
       final List productsJson = data['products'] ?? [];

@@ -41,9 +41,9 @@ class _ProductScreenState extends State<ProductScreen> {
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                onChanged: (value) { 
-                  setState(() {
-                    _searchQuery = value.toLowerCase();
+                onChanged: (value) {  //This is called whenever the user types in the search bar. 
+                  setState(() { // This updates the state of the widget to reflect the new search query.
+                    _searchQuery = value.toLowerCase(); 
                   });
                 },
               ),
