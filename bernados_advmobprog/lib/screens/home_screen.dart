@@ -1,3 +1,4 @@
+import 'profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'product_screen.dart';
 import 'cart_screen.dart';
@@ -50,8 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: const [
             ProductScreen(),
             CartScreen(), //This is the cart screen that shows all the items in the cart.
-            // ProfileScreen(), 
-            Center(child: Text('Profile Screen')),
+            ProfileScreen(), //This is the profile screen that shows the user's profile information.
           ],
           onPageChanged: (page) {
             setState(() {
