@@ -14,21 +14,34 @@ class _SigninScreenState extends State<SigninScreen> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
+  LoginType _loginType = LoginType.dummyJson;
 
-// This method handles the login process. It validates the form, calls the UserService to log in, saves user data, and navigates to the home screen on success.
+  // This method handles the login process. It validates the form, calls the UserService to log in, saves user data, and navigates to the home screen on success.
   void _login() async {
-    UserService userService = UserService(); 
-    setState(() { 
+    UserService userService = UserService();
+    setState(() {
       _isLoading = true;
     });
-    if (_formKey.currentState!.validate()) { //This checks if the form is valid before proceeding with the login process.
+    if (_formKey.currentState!.validate()) {
+      //This checks if the form is valid before proceeding with the login process.
       try {
-        final response = await userService.loginUser( //This calls the loginUser method from UserService to authenticate the user with the provided username and password.
-          _usernameController.text,
-          _passwordController.text,
-        );
+        final input = _usernameController.text.trim();
+        final isFirebaseLogin = input.contains('@');
+        _loginType = isFirebaseLogin ? LoginType.firebase : LoginType.dummyJson;
 
-        await userService.saveUserData(response);
+        final response = isFirebaseLogin
+            ? await userService
+                  .signIn(email: input, password: _passwordController.text)
+                  .then(
+                    (credential) => {
+                      'username': credential.user?.displayName ?? '',
+                    },
+                  )
+            : await userService.loginUser(input, _passwordController.text);
+
+        if (!isFirebaseLogin) {
+          await userService.saveUserData(response);
+        }
 
         if (!mounted) return;
         setState(() {
@@ -45,7 +58,18 @@ class _SigninScreenState extends State<SigninScreen> {
           SnackBar(content: Text('Login failed: ${e.toString()}')),
         );
       }
+    } else {
+      setState(() {
+        _isLoading = false;
+      });
     }
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
   }
 
   @override
@@ -85,23 +109,31 @@ class _SigninScreenState extends State<SigninScreen> {
                   TextFormField(
                     controller: _usernameController,
                     decoration: InputDecoration(
-                      labelText: 'Username',
+                      labelText: 'Username or Email',
                       labelStyle: const TextStyle(color: Colors.grey),
                       floatingLabelBehavior: FloatingLabelBehavior.always,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Colors.grey),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Colors.indigo, width: 2),
+                        borderSide: const BorderSide(
+                          color: Colors.indigo,
+                          width: 2,
+                        ),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    validator: (value) => value!.isEmpty ? 'Enter username' : null,
+                    validator: (value) => value!.isEmpty
+                        ? 'Enter ${_loginType == LoginType.firebase ? 'email address' : 'username'}'
+                        : null,
                   ),
                   const SizedBox(height: 20),
                   TextFormField(
@@ -111,20 +143,27 @@ class _SigninScreenState extends State<SigninScreen> {
                       labelText: 'Password',
                       labelStyle: const TextStyle(color: Colors.grey),
                       floatingLabelBehavior: FloatingLabelBehavior.always,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
+                      ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Colors.grey),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Colors.indigo, width: 2),
+                        borderSide: const BorderSide(
+                          color: Colors.indigo,
+                          width: 2,
+                        ),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    validator: (value) => value!.isEmpty ? 'Enter password' : null,
+                    validator: (value) =>
+                        value!.isEmpty ? 'Enter password' : null,
                   ),
                   const SizedBox(height: 32),
                   SizedBox(
@@ -150,13 +189,18 @@ class _SigninScreenState extends State<SigninScreen> {
                               ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: () => Navigator.pushNamed(context, '/signup'),
+                    child: const Text('Create a Firebase account'),
+                  ),
+                ],
               ),
             ),
-          );
-        }
-      }
+          ),
+        ),
+      ),
+    );
+  }
+}

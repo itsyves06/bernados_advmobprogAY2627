@@ -26,8 +26,12 @@ class _CartScreenState extends State<CartScreen> {
 
   // This function fetches the logged-in user's ID first, then loads their matching cart
   Future<List<Cart>> _loadUserCart() async {
+    if (await _userService.getLoginType() == LoginType.firebase) {
+      return [];
+    }
+
     final userData = await _userService.getUserData();
-    final int userId = userData['id'] ?? 1; // Fallback to ID 1 if not found
+    final int userId = int.tryParse(userData['id']?.toString() ?? '') ?? 1;
     return await CartService().getCartByUserId(userId);
   }
 
@@ -75,7 +79,7 @@ class _CartScreenState extends State<CartScreen> {
             if (cartItems.isEmpty) {
               return Center(
                 child: CustomText(
-                  text: 'Your cart is empty.',
+                  text: 'Carts is empty',
                   fontSize: 14.sp,
                 ),
               );

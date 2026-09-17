@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "849566745011",
+    "project_id": "advmobprog-firebase-b5c1f",
+    "storage_bucket": "advmobprog-firebase-b5c1f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:849566745011:android:0d75a2bb2ce34706ac8bc6",
+        "android_client_info": {
+          "package_name": "com.example.bernados_advmobprog"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnHZIzsv8W7k8oFKyQ4wfKi_PjHnPCHWE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

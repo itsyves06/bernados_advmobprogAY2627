@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 // screens
 import 'screens/splash_screen.dart';
@@ -10,6 +11,7 @@ import 'screens/signin_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/cart_screen.dart';
+import 'screens/signup_screen.dart';
 import 'screens/settings_screen.dart';
 
 // providers
@@ -17,7 +19,7 @@ import 'providers/theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+  await Firebase.initializeApp();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   runApp(const BernadosAdvMobProg());
@@ -42,14 +44,15 @@ class BernadosAdvMobProg extends StatelessWidget {
             darkTheme: themeModel.darkTheme,
             themeMode: themeModel.isDark ? ThemeMode.dark : ThemeMode.light,
             title: 'E-Commerce App',
-            
+
             // 1. Change initialRoute to '/' so the app loads the SplashScreen first
             initialRoute: '/',
-            
+
             // 2. Register all your navigation screens here
             routes: {
               '/': (context) => const SplashScreen(),
               '/signin': (context) => const SigninScreen(),
+              '/signup': (context) => const SignupScreen(),
               '/home': (context) => const HomeScreen(username: 'User'),
               '/profile': (context) => const ProfileScreen(),
               '/cart': (context) => const CartScreen(),
