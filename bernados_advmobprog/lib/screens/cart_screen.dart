@@ -24,6 +24,13 @@ class _CartScreenState extends State<CartScreen> {
     _cartFuture = _loadUserCart();
   }
 
+  // Refresh cart data when navigating back or updating items
+  void _refreshCart() {
+    setState(() {
+      _cartFuture = _loadUserCart();
+    });
+  }
+
   // This function fetches the logged-in user's ID first, then loads their matching cart
   Future<List<Cart>> _loadUserCart() async {
     if (await _userService.getLoginType() == LoginType.firebase) {
@@ -98,13 +105,15 @@ class _CartScreenState extends State<CartScreen> {
                       final cartItem = cartItems[index];
 
                       return GestureDetector(
-                        onTap: () {
-                          Navigator.push(
+                        onTap: () async {
+                          await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => CartDetailScreen(cartItem: cartItem),
                             ),
                           );
+                          // Refresh cart when returning from details
+                          _refreshCart();
                         },
                         child: Card(
                           elevation: 1,

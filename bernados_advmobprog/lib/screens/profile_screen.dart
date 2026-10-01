@@ -282,11 +282,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             CircleAvatar(
                               radius: 40,
-                              backgroundImage: _user!.image.isEmpty
-                                  ? null
-                                  : NetworkImage(_user!.image),
-                              child: _user!.image.isEmpty
-                                  ? const Icon(Icons.person, size: 40)
+                              backgroundColor: Colors.grey[300],
+                              backgroundImage: (_user!.image.isNotEmpty && _loginType == LoginType.dummyJson)
+                                  ? NetworkImage(_user!.image)
+                                  : null,
+                              child: (_user!.image.isEmpty || _loginType == LoginType.firebase)
+                                  ? const Icon(
+                                      Icons.person,
+                                      size: 50,
+                                      color: Colors.grey,
+                                    )
                                   : null,
                             ),
                             const SizedBox(height: 16),
@@ -338,24 +343,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               title: Text('Last Name', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black87)),
                               trailing: Text(_displayValue(_user!.lastName), style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.grey)),
                             ),
-                            Divider(height: 1, indent: 16, endIndent: 16, color: isDarkMode ? Colors.grey[800] : Colors.grey[200]),
-                            ListTile(
-                              leading: const Icon(Icons.email_outlined, color: Colors.amber),
-                              title: Text('Email Address', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black87)),
-                              trailing: Text(_displayValue(_user!.email), style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.grey)),
-                            ),
-                            Divider(height: 1, indent: 16, endIndent: 16, color: isDarkMode ? Colors.grey[800] : Colors.grey[200]),
-                            ListTile(
-                              leading: const Icon(Icons.cake_outlined, color: Colors.amber),
-                              title: Text('Age', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black87)),
-                              trailing: Text(_user!.age == 0 ? 'Not provided' : '${_user!.age}', style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.grey)),
-                            ),
-                            Divider(height: 1, indent: 16, endIndent: 16, color: isDarkMode ? Colors.grey[800] : Colors.grey[200]),
-                            ListTile(
-                              leading: const Icon(Icons.phone_outlined, color: Colors.amber),
-                              title: Text('Contact Number', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black87)),
-                              trailing: Text(_displayValue(_user!.contactNo), style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.grey)),
-                            ),
+                            if (_loginType == LoginType.firebase) ...[
+                              Divider(height: 1, indent: 16, endIndent: 16, color: isDarkMode ? Colors.grey[800] : Colors.grey[200]),
+                              ListTile(
+                                leading: const Icon(Icons.email_outlined, color: Colors.amber),
+                                title: Text('Email Address', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black87)),
+                                trailing: Text(_displayValue(_user!.email), style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.grey)),
+                              ),
+                              Divider(height: 1, indent: 16, endIndent: 16, color: isDarkMode ? Colors.grey[800] : Colors.grey[200]),
+                              ListTile(
+                                leading: const Icon(Icons.cake_outlined, color: Colors.amber),
+                                title: Text('Age', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black87)),
+                                trailing: Text(_user!.age == 0 ? 'Not provided' : '${_user!.age}', style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.grey)),
+                              ),
+                              Divider(height: 1, indent: 16, endIndent: 16, color: isDarkMode ? Colors.grey[800] : Colors.grey[200]),
+                              ListTile(
+                                leading: const Icon(Icons.phone_outlined, color: Colors.amber),
+                                title: Text('Contact Number', style: TextStyle(color: isDarkMode ? Colors.white : Colors.black87)),
+                                trailing: Text(_displayValue(_user!.contactNo), style: TextStyle(color: isDarkMode ? Colors.white70 : Colors.grey)),
+                              ),
+                            ],
                             Divider(height: 1, indent: 16, endIndent: 16, color: isDarkMode ? Colors.grey[800] : Colors.grey[200]),
                             ListTile(
                               leading: const Icon(Icons.badge_outlined, color: Colors.amber),
@@ -367,22 +374,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // This is the section for account management actions like updating username, changing password, and deleting the account.
-                      ListTile(
-                        leading: const Icon(Icons.edit),
-                        title: const Text('Update username'),
-                        onTap: _updateUsername,
-                      ),
-                      ListTile(
-                        leading: const Icon(Icons.lock_outline),
-                        title: const Text('Change password'),
-                        onTap: _changePassword,
-                      ),
-                      ListTile(
-                        leading: const Icon(Icons.delete_outline),
-                        title: const Text('Delete account'),
-                        onTap: _deleteAccount,
-                      ),
+                      if (_loginType == LoginType.firebase) ...[
+                        ListTile(
+                          leading: const Icon(Icons.edit),
+                          title: const Text('Update username'),
+                          onTap: _updateUsername,
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.lock_outline),
+                          title: const Text('Change password'),
+                          onTap: _changePassword,
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.delete_outline),
+                          title: const Text('Delete account'),
+                          onTap: _deleteAccount,
+                        ),
+                      ],
                       const SizedBox(height: 8),
                     ],
                   ),

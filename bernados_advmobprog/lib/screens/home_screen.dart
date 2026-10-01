@@ -2,6 +2,7 @@ import 'profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'product_screen.dart';
 import 'cart_screen.dart';
+import 'chat_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final String username;
@@ -66,7 +67,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.only(bottom: 16.0),
                 child: FloatingActionButton( 
                   backgroundColor: Colors.amber[400], // Fixed: moved background color property here
-                  onPressed: () { // This is the onPressed function for the FloatingActionButton. 
+                  onPressed: () { 
+                    Navigator.push(context, 
+                    MaterialPageRoute(builder: 
+                    (context) => const ChatScreen()));
+                    // This is the onPressed function for the FloatingActionButton. 
                     // This is where to implement the chat logic.
                   },
                   child: const Icon(Icons.chat),

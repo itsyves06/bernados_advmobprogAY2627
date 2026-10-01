@@ -63,7 +63,6 @@ class DefaultFirebaseOptions {
     projectId: 'advmobprog-firebase-b5c1f',
     storageBucket: 'advmobprog-firebase-b5c1f.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyA08OR_PcWizQoL-ksefNCplS2ZAl6Tgtw',
     appId: '1:849566745011:ios:6d08423c60117324ac8bc6',

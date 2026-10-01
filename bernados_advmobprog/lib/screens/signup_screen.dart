@@ -8,127 +8,341 @@ class SignupScreen extends StatefulWidget {
   State<SignupScreen> createState() => _SignupScreenState();
 }
 
-//This is the state class for the SignupScreen widget. It manages the state of the sign-up form, including user input and form validation.
 class _SignupScreenState extends State<SignupScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _firstName = TextEditingController();
-  final _lastName = TextEditingController();
-  final _age = TextEditingController();
-  final _contactNo = TextEditingController();
-  final _username = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  bool _loading = false;
+  final UserService _userService = UserService();
+
+  final TextEditingController _firstNameController =
+      TextEditingController();
+
+  final TextEditingController _lastNameController =
+      TextEditingController();
+
+  final TextEditingController _ageController =
+      TextEditingController();
+
+  final TextEditingController _contactNoController =
+      TextEditingController();
+
+  final TextEditingController _usernameController =
+      TextEditingController();
+
+  final TextEditingController _emailController =
+      TextEditingController();
+
+  final TextEditingController _passwordController =
+      TextEditingController();
+
+  bool _isLoading = false;
   bool _obscurePassword = true;
 
   @override
   void dispose() {
-    for (final controller in [_firstName, _lastName, _age, _contactNo, _username, _email, _password]) {
-      controller.dispose();
-    }
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _ageController.dispose();
+    _contactNoController.dispose();
+    _usernameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
-  Future<void> _createAccount() async {
-    if (!_formKey.currentState!.validate()) return;
-    setState(() => _loading = true);
-    try {
-      final service = UserService();
-      
-      // This creates a Firebase Auth user
-      final credential = await service.createAccount(
-        email: _email.text.trim(),
-        password: _password.text,
+  Future<void> _signup() async {
+    final firstName = _firstNameController.text.trim();
+    final lastName = _lastNameController.text.trim();
+    final ageText = _ageController.text.trim();
+    final contactNo = _contactNoController.text.trim();
+    final username = _usernameController.text.trim();
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (firstName.isEmpty ||
+        lastName.isEmpty ||
+        ageText.isEmpty ||
+        contactNo.isEmpty ||
+        username.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty) {
+      _showMessage('Please fill in all fields.');
+      return;
+    }
+
+    final age = int.tryParse(ageText);
+
+    if (age == null) {
+      _showMessage('Please enter a valid age.');
+      return;
+    }
+
+    if (age < 13) {
+      _showMessage('You must be at least 13 years old.');
+      return;
+    }
+
+    if (password.length < 6) {
+      _showMessage('Password must be at least 6 characters.');
+      return;
+    }
+
+    if (!RegExp(r'[A-Z]').hasMatch(password)) {
+      _showMessage(
+        'Password must contain at least one uppercase letter.',
       );
-      
-      await credential.user?.updateDisplayName(_username.text.trim());
-      await service.updateUsername(username: _username.text.trim());
-      
-      // This saves detailed profile info to SharedPreferences (isolated by user ID)
-      await service.saveProfileDetails(
-        firstName: _firstName.text.trim(),
-        lastName: _lastName.text.trim(),
-        age: int.parse(_age.text.trim()),
-        contactNo: _contactNo.text.trim(),
+      return;
+    }
+
+    if (!RegExp(r'[0-9]').hasMatch(password)) {
+      _showMessage(
+        'Password must contain at least one number.',
+      );
+      return;
+    }
+
+    if (!RegExp(
+      r'^[\w\.-]+@[\w\.-]+\.\w+$',
+    ).hasMatch(email)) {
+      _showMessage('Please enter a valid email address.');
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      // Creates the account in Firebase Authentication
+      // and saves the user profile in Cloud Firestore
+      final credential = await _userService.createAccount(
+        email: email,
+        password: password,
+        username: username,
+        firstName: firstName,
+        lastName: lastName,
+        age: age,
+        contactNo: contactNo,
+      );
+
+      final firebaseUser = credential.user;
+
+      if (firebaseUser == null) {
+        throw Exception('User account was not created.');
+      }
+
+      if (!mounted) return;
+
+      _showMessage(
+        'Account created successfully!',
+      );
+
+      await Future.delayed(
+        const Duration(milliseconds: 500),
       );
 
       if (!mounted) return;
-      Navigator.pushNamedAndRemoveUntil(context, '/signin', (route) => false);
-    } catch (error) {
+
+      Navigator.pushReplacementNamed(
+        context,
+        '/signin',
+      );
+    } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Account creation failed: $error')),
+
+      _showMessage(
+        'Signup failed: ${e.toString()}',
       );
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
-  String? _required(String? value, String label) {
-    return value == null || value.trim().isEmpty ? 'Enter $label' : null;
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+      ),
+    );
+  }
+
+  InputDecoration _inputDecoration(
+    String label,
+    IconData icon,
+  ) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon),
+      border: const OutlineInputBorder(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create account')),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            _field(_firstName, 'First name', validator: (value) => _required(value, 'first name')),
-            _field(_lastName, 'Last name', validator: (value) => _required(value, 'last name')),
-            _field(_age, 'Age', keyboardType: TextInputType.number, validator: (value) {
-              final age = int.tryParse(value?.trim() ?? '');
-              return age == null || age < 13 ? 'Enter a valid age (13+)' : null;
-            }),
-            _field(_contactNo, 'Contact number', keyboardType: TextInputType.phone, validator: (value) => _required(value, 'contact number')),
-            _field(_username, 'Username', validator: (value) => _required(value, 'username')),
-            _field(_email, 'Email address', keyboardType: TextInputType.emailAddress, validator: (value) {
-              if (value == null || value.trim().isEmpty) return 'Enter email address';
-              return RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(value.trim()) ? null : 'Enter a valid email';
-            }),
-            _field(_password, 'Password', obscureText: _obscurePassword, validator: (value) {
-              if (value == null || value.length < 6) return 'Use at least 6 characters';
-              if (!RegExp(r'[A-Z]').hasMatch(value) || !RegExp(r'[0-9]').hasMatch(value)) {
-                return 'Use an uppercase letter and a number';
-              }
-              return null;
-            }, suffixIcon: IconButton(
-              icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off),
-              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-            )),
-            const SizedBox(height: 16),
-            SizedBox(
-              height: 52,
-              child: ElevatedButton(
-                onPressed: _loading ? null : _createAccount,
-                child: _loading ? const CircularProgressIndicator() : const Text('Create account'),
-              ),
-            ),
-          ],
-        ),
+      appBar: AppBar(
+        title: const Text('Sign Up'),
       ),
-    );
-  }
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 10),
 
-  Widget _field(
-    TextEditingController controller,
-    String label, {
-    TextInputType? keyboardType,
-    bool obscureText = false,
-    String? Function(String?)? validator,
-    Widget? suffixIcon,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: TextFormField(
-        controller: controller,
-        keyboardType: keyboardType,
-        obscureText: obscureText,
-        validator: validator,
-        decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), suffixIcon: suffixIcon),
+              const Text(
+                'Create Account',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+
+              const SizedBox(height: 25),
+
+              TextField(
+                controller: _firstNameController,
+                textInputAction: TextInputAction.next,
+                decoration: _inputDecoration(
+                  'First Name',
+                  Icons.person_outline,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              TextField(
+                controller: _lastNameController,
+                textInputAction: TextInputAction.next,
+                decoration: _inputDecoration(
+                  'Last Name',
+                  Icons.person_outline,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              TextField(
+                controller: _ageController,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                decoration: _inputDecoration(
+                  'Age',
+                  Icons.cake_outlined,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              TextField(
+                controller: _contactNoController,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
+                decoration: _inputDecoration(
+                  'Contact Number',
+                  Icons.phone_outlined,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              TextField(
+                controller: _usernameController,
+                textInputAction: TextInputAction.next,
+                decoration: _inputDecoration(
+                  'Username',
+                  Icons.account_circle_outlined,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                decoration: _inputDecoration(
+                  'Email',
+                  Icons.email_outlined,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              TextField(
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _signup(),
+                decoration: _inputDecoration(
+                  'Password',
+                  Icons.lock_outline,
+                ).copyWith(
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off
+                          : Icons.visibility,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _obscurePassword = !_obscurePassword;
+                      });
+                    },
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 25),
+
+              SizedBox(
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _signup,
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Sign Up',
+                          style: TextStyle(
+                            fontSize: 16,
+                          ),
+                        ),
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    'Already have an account? ',
+                  ),
+                  TextButton(
+                    onPressed: _isLoading
+                        ? null
+                        : () {
+                            Navigator.pushReplacementNamed(
+                              context,
+                              '/signin',
+                            );
+                          },
+                    child: const Text('Sign In'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

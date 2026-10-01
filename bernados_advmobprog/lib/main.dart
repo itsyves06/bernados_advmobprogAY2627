@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
 // screens
 import 'screens/splash_screen.dart';
@@ -13,13 +14,17 @@ import 'screens/profile_screen.dart';
 import 'screens/cart_screen.dart';
 import 'screens/signup_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/chat_screen.dart';
 
 // providers
 import 'providers/theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  debugPrint('Firebase projectId: ${Firebase.app().options.projectId}');
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   runApp(const BernadosAdvMobProg());
@@ -57,6 +62,7 @@ class BernadosAdvMobProg extends StatelessWidget {
               '/profile': (context) => const ProfileScreen(),
               '/cart': (context) => const CartScreen(),
               '/settings': (context) => const SettingsScreen(),
+              '/chat': (context) => const ChatScreen(),
             },
           );
         },
